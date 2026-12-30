@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scanly: free QR codes from any link</title>
+<meta name="claude:search" content="Scanly is a free QR code maker. Paste a website link, get a QR code and download it as PNG or SVG. Simple white and purple design.">
+<meta name="description" content="Turn any link into a QR code in seconds. Free, no sign-up.">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--page:#eeecf5;--panel:#f6f5fa;--ink:#15112f;--mute:#55516b;--line:#dcd8ee;--shadow:0 1px 2px #15112f0d,0 16px 40px #5b2fd01f;background:var(--page);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 45% at 58% 108%,#7b45f2cc,transparent 70%),radial-gradient(ellipse 60% 55% at 105% 85%,#6a4cffaa,transparent 70%),radial-gradient(ellipse 75% 45% at 5% 100%,#c9b8ffaa,transparent 70%),linear-gradient(#eeecf5 35%,#e1ddf3)}
+body{color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif}
+html{scroll-behavior:smooth}
+header,main,footer{max-width:640px;margin:auto;padding:20px}
+main{max-width:1040px}
+.hero>div,section{max-width:600px;margin:0 auto}
+.menu{min-height:44px;width:44px;padding:10px;background:none;border:0;color:var(--ink);vertical-align:middle;margin-right:8px}
+.menu span{display:block;height:2.5px;border-radius:2px;background:currentColor;margin:4px 0}
+#shade{position:fixed;inset:0;z-index:5;background:#15112f66;opacity:0;visibility:hidden;transition:.3s}
+#drawer{position:fixed;top:0;bottom:0;left:0;z-index:6;width:min(280px,82vw);padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));background:var(--panel);box-shadow:var(--shadow);transform:translateX(-105%);visibility:hidden;transition:.3s;overflow:auto}
+.open #drawer{transform:none;visibility:visible}
+.open #shade{opacity:1;visibility:visible}
+#drawer a{display:block;font-size:.9rem;padding:13px 12px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:500}
+#drawer a:hover{background:var(--line)}
+figure{margin:8px auto 0;max-width:180px;color:var(--mute);font-size:.85rem}
+figure div{background:#fff;border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+figure svg{display:block;width:100%;height:auto}
+section{padding-top:48px;text-align:left;scroll-margin-top:16px;font-size:.9rem}
+h2{font-size:1.25rem;letter-spacing:-.02em;margin-bottom:12px}
+ol{padding-left:22px}
+li{margin-bottom:10px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700}
+details p{margin-top:8px;color:var(--mute)}
+@media(min-width:900px){.hero{display:grid;grid-template-columns:1fr 280px;align-items:center;gap:56px}figure{max-width:280px}}
+header{max-width:1040px;text-align:left;padding-top:28px;font-size:2.2rem;font-weight:800;letter-spacing:-.04em}
+main{padding-top:6vh;text-align:center}
+h1{font-size:clamp(2.3rem,9vw,3.8rem);line-height:1.05;letter-spacing:-.04em;text-wrap:balance}
+.sub{color:var(--mute);font-size:1.1rem;margin:16px 0 32px}
+input{width:100%;height:60px;padding:0 20px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);font:inherit;box-shadow:var(--shadow);text-align:center}
+::placeholder{color:var(--mute);opacity:1}
+button{font:inherit;font-weight:700;cursor:pointer;min-height:52px;padding:0 20px;border-radius:14px;border:1px solid var(--ink);background:var(--ink);color:#fff;transition:transform .15s}
+button:active{transform:scale(.97)}
+button.alt{background:var(--panel);color:var(--ink)}
+.wide{width:100%;margin-top:12px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.msg{min-height:24px;margin-top:10px;font-weight:500}
+.card{background:var(--panel);padding:24px;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:scale(.97)}}
+canvas{width:100%;max-width:280px;height:auto;display:block;margin:0 auto 12px;border-radius:12px}
+.url{color:var(--mute);font-size:.85rem;word-break:break-all;margin-bottom:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+footer{text-align:center;color:var(--ink);font-size:.85rem;padding-top:40px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><button class="menu" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>Scanly.in</header>
+<div id="shade"></div>
+<nav id="drawer" aria-label="Menu">
+  <a href="#top">Home</a>
+  <a href="#how">How to use</a>
+  <a href="#faq">Common questions</a>
+  <a href="#privacy">Privacy</a>
+</nav>
+<main id="top">
+<div class="hero">
+<div>
+  <h1>Create Your QR Code Instantly</h1>
+  <p class="sub">Turn any link into a QR code in seconds.</p>
+  <div id="start">
+    <input id="link" type="url" inputmode="url" autocomplete="url" aria-label="Website link" placeholder="Paste your website link here...">
+    <button class="wide" id="go">Generate QR Code</button>
+    <p class="msg" id="err" role="alert"></p>
+  </div>
+  <div class="card" id="result" hidden>
+    <canvas id="qr" role="img" aria-label="Your QR code"></canvas>
+    <p class="url" id="shown"></p>
+    <div class="row">
+      <button id="png">Download PNG</button>
+      <button class="alt" id="svg">Download SVG</button>
+    </div>
+    <p class="msg" id="note" role="status"></p>
+    <button class="alt wide" id="again">Create another QR code</button>
+  </div>
+</div>
+<figure><div id="sample"></div><figcaption>Sample QR code</figcaption></figure>
+</div>
+<section id="how">
+  <h2>How to use</h2>
+  <ol>
+    <li>Paste your website link in the box.</li>
+    <li>Tap <b>Generate QR Code</b>.</li>
+    <li>Download it as PNG or SVG, then scan it once before printing.</li>
+  </ol>
+</section>
+<section id="faq">
+  <h2>Common questions</h2>
+  <details><summary>Is it free?</summary><p>Yes. No sign-up or payment is needed.</p></details>
+  <details><summary>Does my QR code expire?</summary><p>No. Your link is stored inside the code, so it works as long as the link works.</p></details>
+  <details><summary>Can I use it for my business?</summary><p>Yes. Use it on menus, business cards, posters or your shop counter.</p></details>
+</section>
+<section id="privacy">
+  <h2>Privacy</h2>
+  <p>Your QR code is made on your own device. Scanly.in does not save your links. The page loads its font and QR tool from Google Fonts and cdnjs.</p>
+</section>
+</main>
+<footer>Free to use. No sign-up needed.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let code;
+
+function cleanUrl(t){
+  t = t.trim();
+  if(!t || /\s/.test(t)) return null;
+  if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(t)) t = "https://" + t;
+  try{
+    const u = new URL(t);
+    if(!/^https?:$/.test(u.protocol) || u.username || !/^[^.]+(\.[^.]+)+\.?$/.test(u.hostname)) return null;
+    return u.href;
+  }catch{ return null; }
+}
+
+function generate(){
+  $("err").textContent = $("note").textContent = "";
+  const url = cleanUrl($("link").value);
+  if(!url){ $("err").textContent = "Enter a valid link, like example.com"; return; }
+  if(typeof qrcode === "undefined"){ $("err").textContent = "Could not load. Check your internet and refresh."; return; }
+  try{
+    code = qrcode(0, "M");
+    code.addData(url);
+    code.make();
+  }catch{ $("err").textContent = "That link is too long. Try a shorter one."; return; }
+  paint($("qr"));
+  $("shown").textContent = url;
+  $("start").hidden = true;
+  $("result").hidden = false;
+}
+
+// 4-module white border keeps the code easy to scan
+function paint(canvas){
+  const n = code.getModuleCount(), s = Math.floor(1024/(n+8)), x = canvas.getContext("2d");
+  canvas.width = canvas.height = s*(n+8);
+  x.fillStyle = "#fff"; x.fillRect(0,0,canvas.width,canvas.height);
+  x.fillStyle = "#000";
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++)
+    if(code.isDark(r,c)) x.fillRect((c+4)*s,(r+4)*s,s,s);
+}
+
+function makeSvg(){
+  const n = code.getModuleCount(), t = n+8;
+  let path = "";
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++)
+    if(code.isDark(r,c)) path += `M${c+4} ${r+4}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 ${t} ${t}" shape-rendering="crispEdges"><rect width="${t}" height="${t}" fill="#fff"/><path d="${path}"/></svg>`;
+}
+
+async function save(blob, name){
+  try{
+    // Claude preview uses its own save method; your live site uses a normal download
+    const d = window.claude?.use ? await window.claude.use("downloads") : null;
+    if(d) await d.save({filename:name, data:blob});
+    else{
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    }
+  }catch{ $("note").textContent = "Download did not finish. Tap the button to try again."; }
+}
+
+function menu(open){
+  document.body.classList.toggle("open", open);
+  $("menu").setAttribute("aria-expanded", open);
+}
+$("menu").onclick = () => menu(true);
+$("shade").onclick = () => menu(false);
+$("drawer").onclick = e => { if(e.target.tagName === "A") menu(false); };
+addEventListener("keydown", e => { if(e.key === "Escape") menu(false); });
+if(typeof qrcode !== "undefined"){
+  const s = qrcode(0, "M");
+  s.addData("https://example.com");
+  s.make();
+  $("sample").innerHTML = s.createSvgTag({cellSize:4, margin:16, scalable:true});
+}
+$("go").onclick = generate;
+$("link").onkeydown = e => { if(e.key === "Enter") generate(); };
+$("png").onclick = () => $("qr").toBlob(b => save(b, "scanly-qr.png"), "image/png");
+$("svg").onclick = () => save(new Blob([makeSvg()], {type:"image/svg+xml"}), "scanly-qr.svg");
+$("again").onclick = () => {
+  $("result").hidden = true; $("start").hidden = false;
+  $("link").value = ""; $("link").focus();
+};
+</script>
+</body>
+</html>
